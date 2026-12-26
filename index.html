@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10243a">
+<title>Açaimix • Controle de entregas</title>
+<style>
+:root{--purple:#10243a;--purple2:#1b3552;--ink:#111820;--muted:#68727e;--bg:#f2f4f7;--line:#dce1e7;--green:#16834a;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(115deg,#080d14,#163451);color:white;padding:22px max(18px,calc((100% - 1100px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-size:24px;font-weight:850;letter-spacing:.2px}.brand small{display:block;font-size:12px;font-weight:500;opacity:.85;letter-spacing:1.5px}
+nav{display:flex;gap:8px;flex-wrap:wrap}button,.tab{border:0;border-radius:11px;padding:11px 15px;font-weight:700;cursor:pointer;font-size:14px}
+nav button{background:#ffffff24;color:white}nav button.active{background:white;color:var(--purple)}
+main{max-width:1100px;margin:22px auto;padding:0 16px 40px}.panel{display:none}.panel.active{display:block}
+h1{font-size:25px;margin:0 0 5px}h2{font-size:18px;margin:0 0 14px}.sub{color:var(--muted);margin:0 0 20px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.stat,.card{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 3px 12px #25133b08}
+.stat span{display:block;color:var(--muted);font-size:13px}.stat strong{font-size:27px;display:block;margin-top:4px}
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:13px;font-weight:700;margin:0 0 6px}input,select{width:100%;padding:12px;border:1px solid #d9d2e3;border-radius:10px;font:inherit;background:white;color:var(--ink);margin-bottom:11px}
+.primary{background:var(--purple);color:white}.secondary{background:#e8edf3;color:var(--purple)}.danger{background:#fff0ef;color:var(--red)}.success{background:#eaf8ef;color:var(--green)}
+.full{width:100%}.muted{color:var(--muted);font-size:13px}.list{display:grid;gap:9px}.item{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:white}.item b{display:block}.pill{display:inline-block;border-radius:99px;padding:4px 9px;background:#e8edf3;color:var(--purple);font-size:11px;font-weight:800}
+.empty{padding:25px;text-align:center;color:var(--muted);border:1px dashed #d8d0e2;border-radius:12px}
+.login{max-width:430px;margin:35px auto}.login .card{padding:24px}.bigcode{font-size:22px;letter-spacing:5px;text-align:center;font-weight:800}
+.driverbox{max-width:720px;margin:auto}.delivery{padding:16px;border:1px solid var(--line);border-radius:14px;margin:10px 0;background:white}.delivery h3{margin:0 0 5px}.delivery p{margin:4px 0;color:var(--muted)}
+.notice{background:#fff8e7;border:1px solid #f4dfad;border-radius:12px;padding:13px;color:#74530c;font-size:13px;margin:16px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.brand{font-size:21px}header{align-items:flex-start}nav{width:100%}nav button{flex:1}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">AÇAIMIX <small>PAINEL DE ENTREGAS</small></div>
+ <nav>
+  <button class="active" data-tab="loja">Loja</button>
+  <button data-tab="motoboy">Motoboy</button>
+ </nav>
+</header>
+<main>
+<section id="loja" class="panel active">
+ <h1>Controle de entregas</h1><p class="sub">Cadastre os motoboys, envie entregas e acompanhe a quantidade realizada.</p>
+ <div id="storeAccess" class="login">
+  <div class="card">
+   <h2 id="storeAccessTitle">Acesso da loja</h2>
+   <p class="sub" id="storeAccessHelp">Crie uma senha de administrador para proteger o painel.</p>
+   <form id="storeAccessForm"><label id="storePinLabel">Criar senha (mínimo 6 caracteres)</label><input id="storePin" type="password" minlength="6" autocomplete="current-password" required placeholder="Sua senha"><button class="primary full" id="storeAccessButton">Configurar loja</button></form>
+  </div>
+ </div>
+ <div id="storeDashboard" hidden>
+ <div class="stats">
+  <div class="stat"><span>Entregas hoje</span><strong id="sToday">0</strong></div>
+  <div class="stat"><span>Em andamento</span><strong id="sActive">0</strong></div>
+  <div class="stat"><span>Motoboys ativos</span><strong id="sDrivers">0</strong></div>
+  <div class="stat"><span>Entregas concluídas</span><strong id="sDone">0</strong></div>
+ </div>
+ <div class="grid">
+  <div class="card">
+   <h2>Nova entrega</h2>
+   <form id="orderForm">
+    <label>Nome do cliente</label><input id="customer" placeholder="Ex.: Ana" required>
+    <label>Endereço de entrega</label><input id="address" placeholder="Rua, número, bairro" required>
+    <div class="formgrid">
+     <div><label>Telefone (opcional)</label><input id="phone" placeholder="(11) 99999-9999"></div>
+     <div><label>Motoboy</label><select id="assign" required></select></div>
+    </div>
+    <label>Observação (opcional)</label><input id="notes" placeholder="Casa dos portões pretos, bloco 2...">
+    <button class="primary full" type="submit">Enviar entrega ao motoboy</button>
+   </form>
+  </div>
+  <div class="card">
+   <h2>Seus motoboys</h2>
+   <form id="driverForm">
+    <label>Nome do motoboy</label><input id="driverName" placeholder="Nome" required>
+    <button class="secondary full" type="submit">Cadastrar motoboy</button>
+   </form>
+   <p class="muted">Cada motoboy recebe um código próprio para entrar na área dele.</p>
+   <div id="drivers" class="list"></div>
+  </div>
+ </div>
+ <div class="card" style="margin-top:14px">
+  <h2>Entregas de hoje</h2><div id="orders" class="list"></div>
+ </div>
+ <div class="notice"><b>Sincronização ativa:</b> os pedidos são salvos na nuvem e atualizados automaticamente nos aparelhos conectados. Guarde a senha da loja e os códigos dos motoboys.</div>
+ </div>
+</section>
+<section id="motoboy" class="panel">
+ <div id="driverLogin" class="login">
+  <div class="card">
+   <h1>Área do motoboy</h1><p class="sub">Digite seu código individual para ver suas entregas.</p>
+   <form id="loginForm"><label>Seu código</label><input id="loginCode" class="bigcode" inputmode="numeric" maxlength="6" placeholder="••••" required><button class="primary full">Entrar</button></form>
+   <p class="muted">Peça seu código ao responsável pela loja.</p>
+  </div>
+ </div>
+ <div id="driverArea" class="driverbox" hidden>
+  <div class="card">
+   <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">
+    <div><h1 id="welcome">Olá!</h1><p class="sub" style="margin:4px 0">Suas entregas e seu resumo.</p></div>
+    <button class="secondary" id="logout">Sair</button>
+   </div>
+   <div class="stats" style="grid-template-columns:repeat(2,1fr)">
+    <div class="stat"><span>Entregas concluídas hoje</span><strong id="myDone">0</strong></div>
+    <div class="stat"><span>Entregas pendentes</span><strong id="myPending">0</strong></div>
+   </div>
+  </div>
+  <div class="card" style="margin-top:14px"><h2>Minhas entregas</h2><div id="myOrders" class="list"></div></div>
+ </div>
+</section>
+</main>
+<footer>Açaimix • Controle interno de entregas</footer>
+<script>
+const SUPABASE_URL='https://sqetkmqruxhksmdqddto.supabase.co';
+const SUPABASE_KEY='sb_publishable_u61UVUBqvopHwgloVTXN0g_4nlyup0T';
+const $=id=>document.getElementById(id);
+let adminPin=sessionStorage.getItem('acaimix_admin_pin')||'';
+let driverCode=sessionStorage.getItem('acaimix_driver_code')||'';
+let loggedDriver=null, storeConfigured=false, poller=null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const todayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const isToday=iso=>new Date(iso)>=todayStart();
+async function rpc(name,args={}){
+ const res=await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`},body:JSON.stringify(args)});
+ const body=await res.json().catch(()=>({})); if(!res.ok) throw new Error(body.message||body.error||'Não foi possível conectar ao servidor.'); return body;
+}
+function setStoreAccess(mode){
+ $('storeAccess').hidden=false; $('storeDashboard').hidden=true;
+ const setup=mode==='setup'; $('storeAccessTitle').textContent=setup?'Configurar acesso da loja':'Acesso da loja';
+ $('storeAccessHelp').textContent=setup?'Crie uma senha de administrador com pelo menos 6 caracteres. Guarde-a.':'Digite sua senha de administrador para abrir o painel.';
+ $('storePinLabel').textContent=setup?'Criar senha (mínimo 6 caracteres)':'Senha da loja';
+ $('storePin').minLength=setup?6:1; $('storePin').value=''; $('storeAccessButton').textContent=setup?'Configurar loja':'Entrar'; $('storeAccessForm').dataset.mode=mode;
+}
+async function storeRefresh(){
+ if(!adminPin)return;
+ try{
+  const r=await rpc('store_data',{p_pin:adminPin}); if(!r.ok){adminPin='';sessionStorage.removeItem('acaimix_admin_pin');setStoreAccess('login');return}
+  const data=r.data||{},drivers=data.drivers||[],orders=data.orders||[]; const todays=orders.filter(o=>isToday(o.created_at));
+  $('sToday').textContent=todays.length; $('sActive').textContent=todays.filter(o=>o.status!=='Entregue').length; $('sDrivers').textContent=drivers.length; $('sDone').textContent=todays.filter(o=>o.status==='Entregue').length;
+  $('assign').innerHTML=drivers.length?drivers.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join(''):'<option value="">Cadastre um motoboy primeiro</option>';
+  $('drivers').innerHTML=drivers.length?drivers.map(d=>`<div class="item"><div><b>${esc(d.name)}</b><span class="muted">Código: <b>••••</b> • ${todays.filter(o=>o.driver_id===d.id&&o.status==='Entregue').length} entregas hoje</span></div><button class="danger" onclick="removeDriver('${d.id}')">Excluir</button></div>`).join(''):'<div class="empty">Nenhum motoboy cadastrado.</div>';
+  $('orders').innerHTML=todays.length?todays.map(o=>`<div class="item"><div><b>${esc(o.customer)} <span class="pill">${esc(o.status)}</span></b><span class="muted">${esc(o.address)} • Motoboy: ${esc(o.driver_name||'Não atribuído')} • ${new Date(o.created_at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</span>${o.notes?`<div class="muted">${esc(o.notes)}</div>`:''}</div></div>`).join(''):'<div class="empty">Nenhuma entrega cadastrada hoje.</div>';
+  $('storeAccess').hidden=true;$('storeDashboard').hidden=false;
+ }catch(e){console.error(e);}
+}
+$('storeAccessForm').addEventListener('submit',async e=>{
+ e.preventDefault();const pin=$('storePin').value;const mode=e.currentTarget.dataset.mode;
+ try{const r=mode==='setup'?await rpc('store_setup',{p_pin:pin}):await rpc('store_check',{p_pin:pin});
+  if(r.ok){adminPin=pin;sessionStorage.setItem('acaimix_admin_pin',pin);await storeRefresh();startPolling();}
+  else if(r.setup){setStoreAccess('setup');}
+  else alert(r.error||'Não foi possível validar a senha.');
+ }catch(err){alert(err.message)}
+});
+async function removeDriver(id){if(!confirm('Excluir este motoboy?'))return;try{const r=await rpc('store_remove_driver',{p_pin:adminPin,p_driver_id:id});if(!r.ok)alert(r.error);await storeRefresh()}catch(e){alert(e.message)}}
+$('driverForm').addEventListener('submit',async e=>{e.preventDefault();const name=$('driverName').value.trim();const code=String(Math.floor(1000+Math.random()*9000));try{const r=await rpc('store_add_driver',{p_pin:adminPin,p_name:name,p_code:code});if(!r.ok){alert(r.error);return}$('driverName').value='';alert(`Motoboy cadastrado!\n\nNome: ${name}\nCódigo de acesso: ${code}\n\nAnote e entregue o código somente ao motoboy.`);await storeRefresh()}catch(err){alert(err.message)}});
+$('orderForm').addEventListener('submit',async e=>{e.preventDefault();try{const r=await rpc('store_add_order',{p_pin:adminPin,p_customer:$('customer').value.trim(),p_address:$('address').value.trim(),p_phone:$('phone').value.trim(),p_notes:$('notes').value.trim(),p_driver_id:$('assign').value});if(!r.ok){alert(r.error);return}e.target.reset();await storeRefresh()}catch(err){alert(err.message)}});
+async function driverRefresh(){if(!driverCode)return;try{const r=await rpc('driver_data',{p_code:driverCode});if(!r.ok){driverCode='';sessionStorage.removeItem('acaimix_driver_code');loggedDriver=null;$('driverArea').hidden=true;$('driverLogin').hidden=false;return}loggedDriver=r.driver;$('driverLogin').hidden=true;$('driverArea').hidden=false;$('welcome').textContent='Olá, '+loggedDriver.name+'!';const orders=r.orders||[];$('myDone').textContent=orders.filter(o=>o.status==='Entregue').length;$('myPending').textContent=orders.filter(o=>o.status!=='Entregue').length;$('myOrders').innerHTML=orders.length?orders.map(o=>`<div class="delivery"><h3>${esc(o.customer)} <span class="pill">${esc(o.status)}</span></h3><p>📍 ${esc(o.address)}</p>${o.phone?`<p>☎ ${esc(o.phone)}</p>`:''}${o.notes?`<p>Obs.: ${esc(o.notes)}</p>`:''}${o.status==='Nova'?`<button class="primary full" onclick="statusOrder('${o.id}','Saiu para entrega')">Aceitar / sair para entrega</button>`:o.status==='Saiu para entrega'?`<button class="success full" onclick="statusOrder('${o.id}','Entregue')">Confirmar entrega realizada</button>`:''}</div>`).join(''):'<div class="empty">Você não tem entregas pendentes ou concluídas hoje.</div>';}catch(e){console.error(e)}}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();driverCode=$('loginCode').value.trim();try{const r=await rpc('driver_data',{p_code:driverCode});if(!r.ok){alert(r.error||'Código inválido.');return}sessionStorage.setItem('acaimix_driver_code',driverCode);await driverRefresh();startPolling()}catch(err){alert(err.message)}});
+async function statusOrder(id,status){try{const r=await rpc('driver_update_order',{p_code:driverCode,p_order_id:id,p_status:status});if(!r.ok)alert(r.error);await driverRefresh();if(adminPin)await storeRefresh()}catch(e){alert(e.message)}}
+$('logout').addEventListener('click',()=>{driverCode='';loggedDriver=null;sessionStorage.removeItem('acaimix_driver_code');$('driverArea').hidden=true;$('driverLogin').hidden=false;$('loginCode').value=''});
+function startPolling(){if(poller)clearInterval(poller);poller=setInterval(()=>{if(adminPin&&!$('storeDashboard').hidden)storeRefresh();if(driverCode&&!$('driverArea').hidden)driverRefresh()},5000)}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===b.dataset.tab));if(b.dataset.tab==='loja'&&adminPin)storeRefresh();if(b.dataset.tab==='motoboy'&&driverCode)driverRefresh()}));
+(async()=>{try{const r=await rpc('store_check',{p_pin:'__probe__'});storeConfigured=!r.setup;if(adminPin){await storeRefresh();startPolling()}else setStoreAccess(r.setup?'setup':'login');if(driverCode){await driverRefresh();startPolling()}}catch(e){setStoreAccess('setup');alert('Não foi possível conectar ao banco de dados: '+e.message)}})();
+</script>
+</body></html>
